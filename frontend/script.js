@@ -1,7 +1,7 @@
 // Change this to wherever your Flask backend is running/deployed.
 // Local dev example: "http://127.0.0.1:5000"
 // Deployed example:  "https://your-backend-service.run.app"
-const API_BASE_URL = "http://127.0.0.1:5000";
+const API_BASE_URL = "http://136.113.186.140:5000";
 
 const form = document.getElementById("userForm");
 const submitBtn = document.getElementById("submitBtn");

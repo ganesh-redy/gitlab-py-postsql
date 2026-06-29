@@ -1,0 +1,77 @@
+Yes, that's correct. You can summarize it like this:
+
+### Backend (Flask + Cloud SQL)
+
+1. **Add the VM public IP to Cloud SQL Authorized Networks**
+
+   * Cloud SQL → Connections → Networking → Authorized Networks
+   * Add the VM's external IP (recommended as `/32`).
+
+2. **Remove `INSTANCE_CONNECTION_NAME` from the Dockerfile**
+
+   * Since you're connecting using the Cloud SQL public IP, the Cloud SQL Connector is not needed.
+
+3. **Use only database connection variables**
+
+```dockerfile
+ENV DB_HOST=35.193.111.98
+ENV DB_PORT=5432
+ENV DB_USER=ganesh
+ENV DB_NAME=postgres
+```
+
+Pass the password at runtime:
+
+```bash
+docker run -d \
+-p 5000:5000 \
+-e DB_PASS='Ganesh@123' \
+ganesh6498/pyback:latest
+```
+
+---
+
+### Frontend
+
+4. **Update the API URL in `script.js`**
+
+Change:
+
+```javascript
+const API_BASE_URL = "http://127.0.0.1:5000";
+```
+
+to:
+
+```javascript
+const API_BASE_URL = "http://<BACKEND_VM_IP>:5000";
+```
+
+Example:
+
+```javascript
+const API_BASE_URL = "http://136.113.186.140:5000";
+```
+
+This is required because after Docker deployment, the browser cannot reach `127.0.0.1:5000` on the VM; `127.0.0.1` refers to the user's own machine.
+
+---
+
+### Resulting Flow
+
+```text
+Frontend Container (Port 80)
+        |
+        v
+Flask Backend Container (Port 5000)
+        |
+        v
+Cloud SQL PostgreSQL (35.193.111.98:5432)
+```
+
+So the three changes you identified are exactly the ones that made the deployment work:
+
+✅ Add VM IP to Cloud SQL Authorized Networks
+✅ Change frontend API URL to the backend VM IP
+✅ Remove `INSTANCE_CONNECTION_NAME` and use `DB_HOST`/`DB_NAME` connection settings instead.
+
